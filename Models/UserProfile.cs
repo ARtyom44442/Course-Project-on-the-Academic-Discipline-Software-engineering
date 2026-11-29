@@ -9,55 +9,31 @@ namespace AlgoQuest.Models
     [XmlRoot("UserProfile")]
     public class UserProfile
     {
-        [XmlElement("PlayerName")]
-        public string PlayerName { get; set; }
-
-        [XmlElement("TotalScore")]
-        public int TotalScore { get; set; }
-
-        [XmlElement("CreatedAt")]
-        public DateTime CreatedAt { get; set; }
+        [XmlElement("PlayerName")] public string PlayerName { get; set; } = string.Empty;
+        [XmlElement("TotalScore")] public int TotalScore { get; set; }
+        [XmlElement("CreatedAt")] public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         [XmlArray("LevelResults")]
         [XmlArrayItem("LevelResult")]
-        public List<LevelResult> LevelResults { get; set; }
+        public List<LevelResult> LevelResults { get; set; } = new List<LevelResult>();
 
         [XmlIgnore]
-        public int CompletedLevelsCount
-        {
-            get { return LevelResults != null ? LevelResults.Count(r => r.IsCompleted) : 0; }
-        }
+        public int CompletedLevelsCount => LevelResults?.Count(r => r.IsCompleted) ?? 0;
 
-        public UserProfile()
-        {
-            PlayerName = string.Empty;
-            CreatedAt = DateTime.Now;
-            LevelResults = new List<LevelResult>();
-        }
+        public UserProfile() { }
 
-        public UserProfile(string playerName) : this()
+        public UserProfile(string playerName)
         {
             PlayerName = string.IsNullOrWhiteSpace(playerName) ? "Игрок" : playerName.Trim();
         }
 
-        public LevelResult GetLevelResult(int levelId)
-        {
-            if (LevelResults == null)
-            {
-                return null;
-            }
-
-            return LevelResults.FirstOrDefault(r => r.LevelId == levelId);
-        }
+        public LevelResult GetLevelResult(int levelId) =>
+            LevelResults?.FirstOrDefault(r => r.LevelId == levelId);
 
         public void RecordLevelAttempt(int levelId, string levelTitle, int score, int timeSeconds, bool isCompleted)
         {
-            if (LevelResults == null)
-            {
-                LevelResults = new List<LevelResult>();
-            }
-
-            LevelResult existing = GetLevelResult(levelId);
+            LevelResults ??= new List<LevelResult>();
+            var existing = GetLevelResult(levelId);
             if (existing == null)
             {
                 existing = new LevelResult(levelId, levelTitle);
@@ -68,28 +44,39 @@ namespace AlgoQuest.Models
                 existing.LevelTitle = levelTitle;
             }
 
-            if (score > existing.BestScore)
-            {
-                existing.BestScore = score;
-            }
+            if (score > existing.BestScore) existing.BestScore = score;
 
             if (isCompleted)
             {
                 int normalizedTime = Math.Max(1, timeSeconds);
                 if (!existing.IsCompleted || existing.BestTimeSeconds <= 0 || normalizedTime < existing.BestTimeSeconds)
-                {
                     existing.BestTimeSeconds = normalizedTime;
-                }
-
                 existing.IsCompleted = true;
             }
 
             RecalculateTotalScore();
         }
 
-        public void RecalculateTotalScore()
+        public void MarkCodeCompleted(int levelId, string levelTitle, int bonusScore)
         {
-            TotalScore = LevelResults != null ? LevelResults.Sum(r => r.BestScore) : 0;
+            LevelResults ??= new List<LevelResult>();
+            var existing = GetLevelResult(levelId);
+            if (existing == null)
+            {
+                existing = new LevelResult(levelId, levelTitle);
+                LevelResults.Add(existing);
+            }
+
+            if (!existing.IsCodeCompleted)
+            {
+                existing.IsCodeCompleted = true;
+                if (bonusScore > 0) existing.BestScore += bonusScore;
+            }
+
+            RecalculateTotalScore();
         }
+
+        public void RecalculateTotalScore() =>
+            TotalScore = LevelResults?.Sum(r => r.BestScore) ?? 0;
     }
 }
