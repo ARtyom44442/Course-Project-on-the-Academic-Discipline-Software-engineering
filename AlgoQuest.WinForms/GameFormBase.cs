@@ -14,6 +14,7 @@ namespace AlgoQuest.WinForms
         protected readonly LevelInfo LevelInfo;
 
         protected Timer GameTimer;
+        private readonly Timer flashTimer;
         protected int ElapsedSeconds;
         protected Label LblStatus;
         protected Label LblPrompt;
@@ -52,6 +53,8 @@ namespace AlgoQuest.WinForms
             topBar.Controls.AddRange(new Control[] { LblStatus, btnTheory, btnHint, btnRestart });
 
             LblPrompt = UiStyle.MakeLbl("", new Point(20, 68), new Size(width - 40, 38), new Font("Segoe UI", 11f, FontStyle.Bold), UiStyle.Primary);
+            LblPrompt.TextAlign = ContentAlignment.MiddleLeft;
+            LblPrompt.Padding = new Padding(6, 0, 6, 0);
 
             TxtLog = new TextBox
             {
@@ -62,7 +65,11 @@ namespace AlgoQuest.WinForms
 
             GameTimer = new Timer { Interval = 1000 };
             GameTimer.Tick += (s, e) => { ElapsedSeconds++; UpdateStatusBar(); };
-            FormClosing += (s, e) => GameTimer.Stop();
+
+            flashTimer = new Timer { Interval = 900 };
+            flashTimer.Tick += (s, e) => { ResetPromptStyle(); flashTimer.Stop(); };
+
+            FormClosing += (s, e) => { GameTimer.Stop(); flashTimer.Stop(); };
 
             Controls.AddRange(new Control[] { topBar, LblPrompt, TxtLog });
         }
@@ -78,10 +85,25 @@ namespace AlgoQuest.WinForms
 
         protected void AppendLog(string message) => TxtLog.AppendText(message + Environment.NewLine);
 
+        private void ResetPromptStyle()
+        {
+            LblPrompt.BackColor = UiStyle.Background;
+            LblPrompt.ForeColor = UiStyle.Primary;
+        }
+
+        private void FlashPrompt(bool success)
+        {
+            LblPrompt.BackColor = success ? Color.FromArgb(220, 252, 231) : Color.FromArgb(254, 226, 226);
+            LblPrompt.ForeColor = success ? Color.FromArgb(22, 101, 52) : Color.FromArgb(153, 27, 27);
+            flashTimer.Stop();
+            flashTimer.Start();
+        }
+
         protected void HandleStepResult(GameStepResult result, string victoryExtra = null)
         {
             AppendLog(result.Message);
             RefreshView();
+            FlashPrompt(result.IsValidStep);
 
             if (result.IsLevelCompleted && CurrentEngine != null)
             {

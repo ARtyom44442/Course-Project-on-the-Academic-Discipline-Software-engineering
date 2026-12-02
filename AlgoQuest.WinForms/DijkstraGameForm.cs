@@ -104,15 +104,20 @@ namespace AlgoQuest.WinForms
             foreach (var edge in engine.Edges)
             {
                 if (!nodePositions.TryGetValue(edge.From, out var p1) || !nodePositions.TryGetValue(edge.To, out var p2)) continue;
-                bool active = !engine.IsWaitingNodeSelection &&
+                bool onPath = IsOnShortestPath(edge.From, edge.To);
+                bool active = !onPath && !engine.IsWaitingNodeSelection &&
                     ((edge.From == engine.CurrentNode && edge.To == engine.ActiveNeighbor) || (edge.To == engine.CurrentNode && edge.From == engine.ActiveNeighbor));
 
-                using (var pen = new Pen(active ? UiStyle.Warning : Color.FromArgb(148, 163, 184), active ? 4f : 2.5f))
+                Color edgeColor = onPath ? UiStyle.Success : (active ? UiStyle.Warning : Color.FromArgb(148, 163, 184));
+                float width = onPath ? 5f : (active ? 4f : 2.5f);
+                using (var pen = new Pen(edgeColor, width))
                     g.DrawLine(pen, p1, p2);
 
                 var badge = new Rectangle((p1.X + p2.X) / 2 - 13, (p1.Y + p2.Y) / 2 - 11, 26, 22);
-                using (var bg = new SolidBrush(active ? Color.FromArgb(254, 240, 138) : Color.White))
-                using (var bp = new Pen(active ? UiStyle.Warning : Color.LightGray, 1.5f))
+                Color badgeBg = onPath ? Color.FromArgb(220, 252, 231) : (active ? Color.FromArgb(254, 240, 138) : Color.White);
+                Color badgeBorder = onPath ? UiStyle.Success : (active ? UiStyle.Warning : Color.LightGray);
+                using (var bg = new SolidBrush(badgeBg))
+                using (var bp = new Pen(badgeBorder, 1.5f))
                 {
                     g.FillRectangle(bg, badge);
                     g.DrawRectangle(bp, badge);
@@ -180,6 +185,18 @@ namespace AlgoQuest.WinForms
                 kv.Value.BackColor = engine.Visited.Contains(kv.Key) ? Color.FromArgb(220, 252, 231) : (can ? Color.FromArgb(219, 234, 254) : UiStyle.Neutral);
             }
             graphPanel.Invalidate();
+            graphPanel.Update();
+        }
+
+        private bool IsOnShortestPath(string a, string b)
+        {
+            if (engine == null || !engine.IsCompleted) return false;
+            for (string cur = engine.TargetNode; !string.IsNullOrEmpty(cur); cur = engine.Previous.GetValueOrDefault(cur))
+            {
+                string prev = engine.Previous.GetValueOrDefault(cur);
+                if ((prev == a && cur == b) || (prev == b && cur == a)) return true;
+            }
+            return false;
         }
     }
 }

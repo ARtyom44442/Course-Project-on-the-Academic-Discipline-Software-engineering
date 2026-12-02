@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using AlgoQuest.GameEngines;
 using AlgoQuest.Models;
@@ -10,6 +11,7 @@ namespace AlgoQuest.WinForms
 {
     public class SortingGameForm : GameFormBase
     {
+        private static readonly Random Rng = new Random();
         private BaseGameEngine engine;
         private readonly Panel itemsPanel;
         private readonly Button btnLeft;
@@ -22,15 +24,18 @@ namespace AlgoQuest.WinForms
             : base(storage, profile, levelInfo, 860, 520)
         {
             itemsPanel = new Panel { Location = new Point(20, 116), Size = new Size(820, 145), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
-            btnLeft = UiStyle.MakeBtn("← Искать левее", new Point(210, 274), new Size(205, 42), UiStyle.Primary, Color.White);
+            btnLeft = UiStyle.MakeBtn("← Искать левее", new Point(20, 274), new Size(205, 42), UiStyle.Primary, Color.White);
             btnLeft.Click += (s, e) => { if (engine is BinarySearchEngine b) HandleStepResult(b.ChooseDirection(true)); };
 
-            btnRight = UiStyle.MakeBtn("Искать правее →", new Point(435, 274), new Size(205, 42), UiStyle.Primary, Color.White);
+            btnRight = UiStyle.MakeBtn("Искать правее →", new Point(240, 274), new Size(205, 42), UiStyle.Primary, Color.White);
             btnRight.Click += (s, e) => { if (engine is BinarySearchEngine b) HandleStepResult(b.ChooseDirection(false)); };
+
+            var btnRandom = UiStyle.MakeBtn("Случайные числа", new Point(650, 274), new Size(190, 42), UiStyle.Neutral, UiStyle.TextDark);
+            btnRandom.Click += (s, e) => OnRestartClicked();
 
             Controls.AddRange(new Control[]
             {
-                itemsPanel, btnLeft, btnRight,
+                itemsPanel, btnLeft, btnRight, btnRandom,
                 UiStyle.MakeLbl("Журнал шагов:", new Point(20, 374), new Size(160, 22), color: UiStyle.TextMuted)
             });
 
@@ -45,15 +50,48 @@ namespace AlgoQuest.WinForms
                 2 => new InsertionSortEngine(),
                 _ => new BinarySearchEngine()
             };
-            engine.Initialize(LevelInfo);
+            engine.Initialize(BuildRandomizedLevel());
             ElapsedSeconds = 0;
             TxtLog.Clear();
-            AppendLog("Уровень начат: " + LevelInfo.ShortGoal);
+            AppendLog("Уровень начат со случайным набором чисел.");
 
             BuildButtons();
             btnLeft.Visible = btnRight.Visible = engine is BinarySearchEngine;
             RefreshView();
             GameTimer.Start();
+        }
+
+        private LevelInfo BuildRandomizedLevel()
+        {
+            int count = LevelInfo.Id == 3 ? 8 : 6;
+            var set = new HashSet<int>();
+            while (set.Count < count) set.Add(Rng.Next(3, 96));
+            var list = set.ToList();
+
+            if (LevelInfo.Id == 3)
+            {
+                list.Sort();
+                int target = list[Rng.Next(list.Count)];
+                return new LevelInfo
+                {
+                    Id = LevelInfo.Id, Title = LevelInfo.Title, Category = LevelInfo.Category,
+                    ShortGoal = $"Найдите закрытый сундук весом {target} кг за минимальное число проверок.",
+                    TheoryText = LevelInfo.TheoryText, MaxScore = LevelInfo.MaxScore,
+                    InitialData = string.Join(",", list), TargetValue = target.ToString()
+                };
+            }
+
+            if (list.SequenceEqual(list.OrderBy(x => x)))
+            {
+                (list[0], list[list.Count - 1]) = (list[list.Count - 1], list[0]);
+            }
+
+            return new LevelInfo
+            {
+                Id = LevelInfo.Id, Title = LevelInfo.Title, Category = LevelInfo.Category,
+                ShortGoal = LevelInfo.ShortGoal, TheoryText = LevelInfo.TheoryText,
+                MaxScore = LevelInfo.MaxScore, InitialData = string.Join(",", list)
+            };
         }
 
         private int[] CurrentArray =>
