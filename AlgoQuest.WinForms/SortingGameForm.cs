@@ -161,7 +161,7 @@ namespace AlgoQuest.WinForms
                 for (int i = 0; i < itemButtons.Count; i++)
                 {
                     if (i < sel.CurrentPosition || sel.IsCompleted) MarkButton(i, Color.FromArgb(220, 252, 231), UiStyle.Success, false);
-                    else if (i == sel.CurrentPosition) MarkButton(i, Color.FromArgb(254, 249, 195), UiStyle.Warning, true);
+                    else if (i == sel.CurrentPosition) MarkButton(i, Color.FromArgb(254, 249, 195), UiStyle.Warning, !sel.IsGameOver);
                 }
             }
             else if (engine is InsertionSortEngine ins)
@@ -172,8 +172,8 @@ namespace AlgoQuest.WinForms
                 for (int i = 0; i < itemButtons.Count; i++)
                 {
                     if (ins.IsCompleted) MarkButton(i, Color.FromArgb(220, 252, 231), UiStyle.Success, false);
-                    else if (i < ins.CurrentIndex) MarkButton(i, Color.FromArgb(219, 234, 254), UiStyle.Primary, true);
-                    else if (i == ins.CurrentIndex) MarkButton(i, Color.FromArgb(254, 249, 195), UiStyle.Warning, true);
+                    else if (i < ins.CurrentIndex) MarkButton(i, Color.FromArgb(219, 234, 254), UiStyle.Primary, !ins.IsGameOver);
+                    else if (i == ins.CurrentIndex) MarkButton(i, Color.FromArgb(254, 249, 195), UiStyle.Warning, !ins.IsGameOver);
                     else MarkButton(i, Color.FromArgb(241, 245, 249), Color.LightGray, false);
                 }
             }

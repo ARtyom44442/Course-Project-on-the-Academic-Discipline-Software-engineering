@@ -38,13 +38,16 @@ namespace AlgoQuest.WinForms
             {
                 var res = service.ValidateCode(levelInfo.Id, txtEditor.Text);
                 txtConsole.AppendText(res.Message + Environment.NewLine);
+                txtConsole.SelectionStart = txtConsole.TextLength;
+                txtConsole.ScrollToCaret();
                 if (!res.IsValid) return;
 
                 bool already = profile.GetLevelResult(levelInfo.Id)?.IsCodeCompleted ?? false;
                 profile.MarkCodeCompleted(levelInfo.Id, levelInfo.Title, challenge.BonusScore);
                 storage.SaveOrUpdateProfile(profile);
-                MessageBox.Show(res.Message + (already ? "" : $"\n\nНачислено +{challenge.BonusScore} бонусных баллов!"),
-                    "Все тесты пройдены", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string body = res.Message + (already ? "" : $"\n\nНачислено +{challenge.BonusScore} бонусных баллов!");
+                using var victoryDlg = new VictoryDialogForm("ВСЕ ТЕСТЫ ПРОЙДЕНЫ!", body, false);
+                victoryDlg.ShowDialog(this);
                 Close();
             };
 

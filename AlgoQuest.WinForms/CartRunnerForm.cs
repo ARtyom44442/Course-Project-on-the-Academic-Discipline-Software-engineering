@@ -111,6 +111,11 @@ namespace AlgoQuest.WinForms
         {
             if (stepTimer.Enabled) { StopRun(); return; }
             if (engine.IsCompleted || engine.IsGameOver) return;
+            if (engine.Program.Count == 0)
+            {
+                AppendLog("Сначала добавьте команды в программу.");
+                return;
+            }
             stepTimer.Start();
             btnRunStop.Text = "Стоп";
             btnRunStop.BackColor = UiStyle.Danger;

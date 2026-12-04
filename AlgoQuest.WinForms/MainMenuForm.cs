@@ -129,7 +129,10 @@ namespace AlgoQuest.WinForms
 
             using (var tf = new Font("Segoe UI", 10f, FontStyle.Bold))
             using (var tb = new SolidBrush(UiStyle.TextDark))
-                e.Graphics.DrawString($"{level.Id}. {level.Title}", tf, tb, new RectangleF(card.X + 34, card.Y + 6, card.Width - 42, 20));
+            {
+                var titleFmt = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+                e.Graphics.DrawString($"{level.Id}. {level.Title}", tf, tb, new RectangleF(card.X + 34, card.Y + 6, card.Width - 42, 20), titleFmt);
+            }
 
             Color catColor = level.Category switch
             {

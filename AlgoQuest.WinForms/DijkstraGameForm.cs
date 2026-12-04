@@ -176,6 +176,7 @@ namespace AlgoQuest.WinForms
                 string p = string.IsNullOrEmpty(engine.Previous[n]) ? "—" : engine.Previous[n];
                 distGrid.Rows.Add(n, d, p, engine.Visited.Contains(n) ? "Посещена" : "Ожидает");
             }
+            distGrid.ClearSelection();
 
             btnUpdateDist.Enabled = btnKeepDist.Enabled = !engine.IsWaitingNodeSelection && !engine.IsCompleted && !engine.IsGameOver;
             foreach (var kv in nodeButtons)

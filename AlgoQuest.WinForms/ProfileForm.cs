@@ -11,6 +11,7 @@ namespace AlgoQuest.WinForms
         private readonly DataStorageService storage;
         private readonly ComboBox cmbProfiles;
         private readonly TextBox txtNewName;
+        private bool isSyncing;
 
         public UserProfile SelectedProfile { get; private set; }
 
@@ -27,9 +28,26 @@ namespace AlgoQuest.WinForms
 
             cmbProfiles = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(24, 114), Size = new Size(390, 28) };
             foreach (var p in storage.LoadProfiles()) cmbProfiles.Items.Add(p.PlayerName);
-            if (cmbProfiles.Items.Count > 0) cmbProfiles.SelectedIndex = 0;
 
             txtNewName = new TextBox { Location = new Point(24, 184), Size = new Size(390, 28) };
+
+            cmbProfiles.SelectedIndexChanged += (s, e) =>
+            {
+                if (isSyncing || cmbProfiles.SelectedIndex < 0) return;
+                isSyncing = true;
+                txtNewName.Clear();
+                isSyncing = false;
+            };
+
+            txtNewName.TextChanged += (s, e) =>
+            {
+                if (isSyncing || string.IsNullOrEmpty(txtNewName.Text)) return;
+                isSyncing = true;
+                cmbProfiles.SelectedIndex = -1;
+                isSyncing = false;
+            };
+
+            if (cmbProfiles.Items.Count > 0) cmbProfiles.SelectedIndex = 0;
             var btnStart = UiStyle.MakeBtn("Начать обучение", new Point(24, 232), new Size(390, 42), UiStyle.Primary, Color.White);
             btnStart.Click += BtnStart_Click;
             AcceptButton = btnStart;

@@ -48,7 +48,7 @@ namespace AlgoQuest.WinForms
             btnHint.Click += (s, e) => { if (CurrentEngine != null) AppendLog("Подсказка: " + CurrentEngine.GetHint()); };
 
             var btnRestart = UiStyle.MakeBtn("Заново", new Point(width - 110, 11), new Size(90, 34), UiStyle.Neutral, UiStyle.TextDark);
-            btnRestart.Click += (s, e) => OnRestartClicked();
+            btnRestart.Click += (s, e) => { flashTimer.Stop(); ResetPromptStyle(); OnRestartClicked(); };
 
             topBar.Controls.AddRange(new Control[] { LblStatus, btnTheory, btnHint, btnRestart });
 
@@ -83,7 +83,12 @@ namespace AlgoQuest.WinForms
             LblStatus.Text = $"Время: {ElapsedSeconds} сек.   |   Очки: {eng?.CurrentScore ?? 0}   |   Жизни: {(eng != null ? UiStyle.FormatLives(eng.LivesLeft, eng.MaxLives) : "♥ ♥ ♥")}";
         }
 
-        protected void AppendLog(string message) => TxtLog.AppendText(message + Environment.NewLine);
+        protected void AppendLog(string message)
+        {
+            TxtLog.AppendText(message + Environment.NewLine);
+            TxtLog.SelectionStart = TxtLog.TextLength;
+            TxtLog.ScrollToCaret();
+        }
 
         private void ResetPromptStyle()
         {
@@ -108,15 +113,15 @@ namespace AlgoQuest.WinForms
             if (result.IsLevelCompleted && CurrentEngine != null)
             {
                 GameTimer.Stop();
+                flashTimer.Stop();
                 Profile.RecordLevelAttempt(LevelInfo.Id, LevelInfo.Title, CurrentEngine.CurrentScore, ElapsedSeconds, true);
                 Storage.SaveOrUpdateProfile(Profile);
 
-                string details = string.IsNullOrEmpty(victoryExtra) ? "" : victoryExtra + "\n";
-                var goCode = MessageBox.Show(
-                    $"Уровень пройден!\n{details}Счёт: {CurrentEngine.CurrentScore} | Время: {ElapsedSeconds} сек.\n\nПерейти к закреплению алгоритма в коде (C#)?",
-                    "Победа", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                string details = string.IsNullOrEmpty(victoryExtra) ? "" : victoryExtra + "\n\n";
+                string body = $"{LevelInfo.Title}\n\n{details}Счёт: {CurrentEngine.CurrentScore}   |   Время: {ElapsedSeconds} сек.";
 
-                if (goCode == DialogResult.Yes)
+                using var victoryDlg = new VictoryDialogForm("УРОВЕНЬ ПРОЙДЕН!", body, true);
+                if (victoryDlg.ShowDialog(this) == DialogResult.Yes)
                 {
                     using var codeForm = new CodePracticeForm(Storage, Profile, LevelInfo);
                     codeForm.ShowDialog(this);
@@ -127,6 +132,7 @@ namespace AlgoQuest.WinForms
             else if (CurrentEngine != null && CurrentEngine.IsGameOver)
             {
                 GameTimer.Stop();
+                flashTimer.Stop();
                 MessageBox.Show("Закончились жизни! Нажмите «Заново», чтобы попробовать ещё раз.",
                     "Попытка не удалась", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
