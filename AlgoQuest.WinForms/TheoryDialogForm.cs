@@ -17,15 +17,26 @@ namespace AlgoQuest.WinForms
             BackColor = UiStyle.Background;
             Font = new Font("Segoe UI", 10f);
 
-            var txtTheory = new TextBox
+            var theoryBox = new Panel
             {
-                Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.White, ForeColor = UiStyle.TextDark,
-                Font = new Font("Segoe UI", 10.5f),
-                Location = new Point(20, 92), Size = new Size(600, 300),
-                Text = levelInfo.TheoryText.Replace("\n", Environment.NewLine),
-                SelectionLength = 0
+                Location = new Point(20, 92),
+                Size = new Size(600, 300),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                AutoScroll = true,
+                Padding = new Padding(12),
+                TabStop = false
             };
+
+            var lblTheory = new Label
+            {
+                AutoSize = true,
+                MaximumSize = new Size(555, 0),
+                ForeColor = UiStyle.TextDark,
+                Font = new Font("Segoe UI", 10.5f),
+                Text = levelInfo.TheoryText.Replace("\n", Environment.NewLine)
+            };
+            theoryBox.Controls.Add(lblTheory);
 
             var btnClose = UiStyle.MakeBtn("Понятно, закрыть", new Point(440, 406), new Size(180, 38), UiStyle.Primary, Color.White);
             btnClose.Click += (s, e) => Close();
@@ -35,8 +46,10 @@ namespace AlgoQuest.WinForms
             {
                 UiStyle.MakeLbl($"Уровень {levelInfo.Id}: {levelInfo.Title}", new Point(20, 14), new Size(600, 30), new Font("Segoe UI", 14f, FontStyle.Bold), UiStyle.Primary),
                 UiStyle.MakeLbl($"Категория: {levelInfo.Category} | {levelInfo.ShortGoal}", new Point(20, 46), new Size(600, 40), color: UiStyle.TextMuted),
-                txtTheory, btnClose
+                theoryBox, btnClose
             });
+
+            ActiveControl = btnClose;
         }
     }
 }

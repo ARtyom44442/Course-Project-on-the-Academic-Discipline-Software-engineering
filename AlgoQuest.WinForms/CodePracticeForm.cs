@@ -58,7 +58,7 @@ namespace AlgoQuest.WinForms
             btnSol.Click += (s, e) => { txtEditor.Text = challenge.ExampleSolution; txtConsole.AppendText("Вставлен эталонный код для изучения." + Environment.NewLine); };
 
             var btnReset = UiStyle.MakeBtn("Очистить", new Point(581, 472), new Size(125, 40), UiStyle.Neutral, UiStyle.TextDark);
-            btnReset.Click += (s, e) => txtEditor.Text = challenge.StarterTemplate;
+            btnReset.Click += (s, e) => { txtEditor.Clear(); txtEditor.Focus(); };
 
             var btnClose = UiStyle.MakeBtn("Закрыть", new Point(720, 472), new Size(140, 40), UiStyle.Primary, Color.White);
             btnClose.Click += (s, e) => Close();
